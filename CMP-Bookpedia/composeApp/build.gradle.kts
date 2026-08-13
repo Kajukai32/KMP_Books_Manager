@@ -76,8 +76,14 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
         }
+        
         nativeMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            implementation(compose.ui)
+        }
+        
+        iosMain.dependencies {
+            // inherited from nativeMain
         }
 
         dependencies {
