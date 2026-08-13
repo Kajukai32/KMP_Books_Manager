@@ -1,0 +1,31 @@
+package com.plcoding.bookpedia.di.koin
+
+import com.plcoding.bookpedia.book.data.network.KtorRemoteBookDataSource
+import com.plcoding.bookpedia.book.data.network.RemoteBookDataSource
+import com.plcoding.bookpedia.book.data.repository.DefaultBookRepository
+import com.plcoding.bookpedia.book.presentation.bookdetails.BookDetailViewModel
+import com.plcoding.bookpedia.book.presentation.booklist.BookListViewModel
+import com.plcoding.bookpedia.book.presentation.booklist.SelectedBookViewModel
+import com.plcoding.bookpedia.core.data.HttpClientFactory
+import com.plcoding.bookpedia.core.domain.BookRepository
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
+
+expect val platformModule: Module
+
+val sharedModule = module {
+    single {
+        HttpClientFactory.create(engine = get())
+    }
+
+    singleOf(constructor = ::KtorRemoteBookDataSource).bind<RemoteBookDataSource>()
+    singleOf(constructor = ::DefaultBookRepository).bind<BookRepository>()
+
+    viewModelOf(constructor = ::BookListViewModel)
+    viewModelOf(constructor = ::SelectedBookViewModel)
+    viewModelOf(constructor = ::BookDetailViewModel)
+
+}

@@ -76,11 +76,18 @@ fun BookListScreen(
 
     val keyBoardController = LocalSoftwareKeyboardController.current
     val pageState = rememberPagerState { 2 }
-    val searchResultLazylistState = rememberLazyListState()
-    val favBooksLazylistState = rememberLazyListState()
+    val searchResultLazyListState = rememberLazyListState()
+    val favBooksLazyListState = rememberLazyListState()
 
     LaunchedEffect(state.searchResult) {
-        searchResultLazylistState.animateScrollToItem(index = 0)
+        searchResultLazyListState.animateScrollToItem(index = 0)
+    }
+    LaunchedEffect(state.selectedTabIndex) {
+        pageState.animateScrollToPage(state.selectedTabIndex)
+    }
+    LaunchedEffect(pageState.currentPage) {
+
+        onAction(BookListAction.OnTabSelected(pageState.currentPage))
     }
 
     Column(
@@ -108,7 +115,7 @@ fun BookListScreen(
         ) {
 
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 TabRow(
@@ -139,7 +146,7 @@ fun BookListScreen(
                     Tab(
                         selected = state.selectedTabIndex == 1,
                         onClick = {
-                            onAction(BookListAction.OnTabSelected(0))
+                            onAction(BookListAction.OnTabSelected(1))
                         }, selectedContentColor = SandYellow,
                         unselectedContentColor = Color.Black.copy(alpha = 0.5f)
                     ) {
@@ -180,14 +187,13 @@ fun BookListScreen(
                                                 text = stringResource(Res.string.search_result_empty),
                                                 textAlign = TextAlign.Center,
                                                 style = MaterialTheme.typography.headlineSmall,
-                                                color = MaterialTheme.colorScheme.error
                                             )
                                         }
 
                                         else -> {
                                             BookList(
                                                 modifier = Modifier.fillMaxSize(),
-                                                scrollState = searchResultLazylistState,
+                                                scrollState = searchResultLazyListState,
                                                 books = state.searchResult,
                                                 onBookClick = { book ->
                                                     onAction(BookListAction.OnBookClick(book))
@@ -211,7 +217,6 @@ fun BookListScreen(
                                             text = stringResource(Res.string.favorite_books_list_empty),
                                             textAlign = TextAlign.Center,
                                             style = MaterialTheme.typography.headlineSmall,
-                                            color = MaterialTheme.colorScheme.error
                                         )
                                     } else {
                                         BookList(
@@ -223,7 +228,7 @@ fun BookListScreen(
                                                     )
                                                 )
                                             }, modifier = Modifier.fillMaxSize(),
-                                            scrollState = favBooksLazylistState
+                                            scrollState = favBooksLazyListState
                                         )
                                     }
                                 }

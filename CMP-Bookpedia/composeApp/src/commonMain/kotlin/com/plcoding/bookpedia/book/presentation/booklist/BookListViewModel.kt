@@ -1,25 +1,45 @@
 package com.plcoding.bookpedia.book.presentation.booklist
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.plcoding.bookpedia.book.domain.model.Book
+import com.plcoding.bookpedia.core.domain.BookRepository
+import com.plcoding.bookpedia.core.domain.onError
+import com.plcoding.bookpedia.core.domain.onSuccess
+import com.plcoding.bookpedia.core.presentation.toUiText
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-// ata class BookListState(
-//    val searchQuery: String = "Kotlin",
-//    val searchResult: List<Book> = emptyList(),
-//    val favoriteBooks: List<Book> = emptyList(),
-//    val selectedTAabIndex: Int = 0,
-//    val isLoading: Boolean = false,
-//    val errorMessage: UiText? = null,
-// )
-
-class BookListViewModel : ViewModel() {
+class BookListViewModel(
+    private val repo: BookRepository
+) : ViewModel() {
+    private val cachedBooks = emptyList<Book>()
     private val _bookListState = MutableStateFlow(
         BookListState()
     )
-    val bookListState: StateFlow<BookListState> = _bookListState.asStateFlow()
+    private var searchJob: Job? = null
+    val bookListState: StateFlow<BookListState> = _bookListState.onStart {
+        if (cachedBooks.isEmpty()) {
+            observeSearchQuery()
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000L),
+        initialValue = _bookListState.value
+    )
 
     fun onAction(action: BookListAction) {
         when (action) {
@@ -38,4 +58,71 @@ class BookListViewModel : ViewModel() {
             }
         }
     }
+
+
+    private fun observeSearchQuery() {
+
+        bookListState.map { it.searchQuery }.distinctUntilChanged()
+            .debounce(timeoutMillis = 500L)
+            .onEach { query ->
+                when {
+                    query.isBlank() -> _bookListState.update { state ->
+                        state.copy(searchQuery = query, searchResult = cachedBooks)
+                    }
+
+                    query.length >= 2 -> {
+
+                        searchJob?.let { job -> job.cancel() }
+
+                        searchJob = searchBooks(query)
+                    }
+                }
+            }.launchIn(viewModelScope)
+
+    }
+
+    private fun searchBooks(query: String) = viewModelScope.launch {
+        _bookListState.update { currentState ->
+            currentState.copy(isLoading = true)
+        }
+
+        repo
+            .searchBooks(query)
+            .onSuccess { bookListResult ->
+                _bookListState.update { currentState ->
+                    currentState.copy(searchResult = bookListResult, isLoading = false)
+                }
+            }
+            .onError { errorResult ->
+                _bookListState.update { currentState ->
+                    currentState.copy(
+                        searchResult = listOf(),
+                        isLoading = false,
+                        errorMessage = errorResult.toUiText()
+                    )
+                }
+            }
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

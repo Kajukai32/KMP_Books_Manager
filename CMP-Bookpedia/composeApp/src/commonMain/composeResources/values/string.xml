@@ -7,4 +7,23 @@
     <string name="clear_search_query_icon_desc">clear_search_query_icon_desc</string>
     <string name="search_result_empty">Sorry currently we don't have any books for your search query.</string>
     <string name="favorite_books_list_empty">Any favorite book added yet.</string>
+    <string name="rating">Rating</string>
+    <string name="pages">Pages</string>
+    <string name="clickable_add_fav_icon">Add as favorite</string>
+    <string name="clickable_from_favorite">Remove from favorites</string>
+    <string name="book_cover">Book cover</string>
+    <string name="languages">Languages</string>
+    <string name="authors">Author/s</string>
+    <string name="synopsis">Synopsis</string>
+    <string name="desc_not_available">Description not available</string>
+    <string name="error_unknown">unknown error.</string>
+    <string name="error_disk_full">Sorry, seems like your disk is full.</string>
+    <string name="error_request_timeout">Oops request timeout.</string>
+    <string name="error_too_many_request">Too many request have been done, wait and try again later.</string>
+    <string name="error_no_internet_connection">We couldn't reach the server, seems like your internet connection is not available.</string>
+    <string name="error_serialization">Oops, something went wrong at the moment of serialize the book, try again later.</string>
+    <string name="background_book_details_cover_blurred">background book details, cover blurred.</string>
+    <string name="go_back_icon_description">clickable, go back icon.</string>
+    <string name="fav_clickable_icon">fav clickable icon.</string>
 </resources>
+
