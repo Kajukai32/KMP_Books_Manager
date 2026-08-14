@@ -1,5 +1,8 @@
 package com.plcoding.bookpedia.di.koin
 
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.plcoding.bookpedia.book.data.database.DataBaseFactory
+import com.plcoding.bookpedia.book.data.database.FavoriteBookDataBase
 import com.plcoding.bookpedia.book.data.network.KtorRemoteBookDataSource
 import com.plcoding.bookpedia.book.data.network.RemoteBookDataSource
 import com.plcoding.bookpedia.book.data.repository.DefaultBookRepository
@@ -24,8 +27,17 @@ val sharedModule = module {
     singleOf(constructor = ::KtorRemoteBookDataSource).bind<RemoteBookDataSource>()
     singleOf(constructor = ::DefaultBookRepository).bind<BookRepository>()
 
+    single {
+        get<DataBaseFactory>().create().setDriver(BundledSQLiteDriver()).build()
+    }
+
+    single {
+        get<FavoriteBookDataBase>().favoritesBookDao
+    }
+
     viewModelOf(constructor = ::BookListViewModel)
     viewModelOf(constructor = ::SelectedBookViewModel)
     viewModelOf(constructor = ::BookDetailViewModel)
+
 
 }

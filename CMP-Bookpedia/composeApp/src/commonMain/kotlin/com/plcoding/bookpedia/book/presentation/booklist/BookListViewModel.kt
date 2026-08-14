@@ -90,7 +90,11 @@ class BookListViewModel(
             .searchBooks(query)
             .onSuccess { bookListResult ->
                 _bookListState.update { currentState ->
-                    currentState.copy(searchResult = bookListResult, isLoading = false)
+                    currentState.copy(
+                        searchResult = bookListResult,
+                        isLoading = false,
+                        errorMessage = null
+                    )
                 }
             }
             .onError { errorResult ->
