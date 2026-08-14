@@ -1,5 +1,6 @@
 package com.plcoding.bookpedia.book.data.mappers
 
+import com.plcoding.bookpedia.book.data.database.entities.BookEntity
 import com.plcoding.bookpedia.book.data.dto.SearchedBookDto
 import com.plcoding.bookpedia.book.domain.model.Book
 
@@ -24,4 +25,39 @@ fun SearchedBookDto.toDomain(): Book {
         numberOfPages = numberPagesMedian,
         numberEditions = numberEditions ?: 1
     )
+}
+
+
+fun Book.toEntity(): BookEntity {
+    return BookEntity(
+        id = id,
+        title = title,
+        description = description,
+        imageUrl = imageUrl,
+        languages = languages,
+        authors = authors,
+        fistPublishYear = firstPublishYear,
+        ratingAverage = averageRating,
+        ratingsCount = ratingCount,
+        numberPagesMedian = numberOfPages,
+        numberOfEditions = numberEditions
+    )
+
+}
+
+fun BookEntity.toDomain(): Book {
+    return Book(
+        id = id,
+        title = title,
+        description = description,
+        imageUrl = imageUrl,
+        languages = languages,
+        authors = authors,
+        firstPublishYear = fistPublishYear,
+        averageRating = ratingAverage,
+        ratingCount = ratingsCount,
+        numberOfPages = numberPagesMedian,
+        numberEditions = numberOfEditions
+    )
+
 }
