@@ -4,6 +4,7 @@ package com.plcoding.bookpedia.book.data.database
 
 import androidx.room.RoomDatabaseConstructor
 
-expect class BookDataBaseConstructor : RoomDatabaseConstructor<FavoriteBookDataBase> {
+@Suppress("NO_ACTUAL_FOR_EXPECT")
+expect object BookDataBaseConstructor : RoomDatabaseConstructor<FavoriteBookDataBase> {
     override fun initialize(): FavoriteBookDataBase
 }

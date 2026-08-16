@@ -1,5 +1,7 @@
 package com.plcoding.bookpedia.app
 
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +33,15 @@ fun App() {
         ) {
             navigation<Route.BookGraph>(startDestination = Route.BookList) {
 
-                composable<Route.BookList> {
+                composable<Route.BookList>(
+//                    typeMap = TODO(),
+//                    deepLinks = TODO(),
+//                    enterTransition = TODO(),
+                    exitTransition = { slideOutHorizontally() },
+                    popEnterTransition = { slideInHorizontally() },
+//                    popExitTransition = TODO(),
+//                    sizeTransform = TODO()
+                ) {
                     val viewModel = koinViewModel<BookListViewModel>()
                     val sharedVM = it.sharedKoinViewModel<SelectedBookViewModel>(navController)
 
@@ -49,7 +59,25 @@ fun App() {
                         }
                     )
                 }
-                composable<Route.BookDetailsScreen> {
+                composable<Route.BookDetailsScreen>(
+//                    typeMap = TODO(),
+//                    deepLinks = TODO(),
+                    enterTransition = {
+                        slideInHorizontally { initialOffSet ->
+                            initialOffSet
+
+                        }
+                    },
+                    exitTransition = {
+                        slideOutHorizontally { initialOffSet ->
+                            initialOffSet
+
+                        }
+                    },
+//                    popEnterTransition = TODO(),
+//                    popExitTransition = TODO(),
+//                    sizeTransform = TODO()
+                ) {
                     val sharedVM = it.sharedKoinViewModel<SelectedBookViewModel>(navController)
                     val viewModel = koinViewModel<BookDetailViewModel>()
                     val selectedBook by sharedVM.selectedBook.collectAsStateWithLifecycle()
