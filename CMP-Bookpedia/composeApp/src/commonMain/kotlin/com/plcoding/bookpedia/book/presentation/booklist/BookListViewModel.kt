@@ -7,12 +7,10 @@ import com.plcoding.bookpedia.core.domain.BookRepository
 import com.plcoding.bookpedia.core.domain.onError
 import com.plcoding.bookpedia.core.domain.onSuccess
 import com.plcoding.bookpedia.core.presentation.toUiText
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
@@ -26,15 +24,18 @@ import kotlinx.coroutines.launch
 class BookListViewModel(
     private val repo: BookRepository
 ) : ViewModel() {
-    private val cachedBooks = emptyList<Book>()
+    private var cachedBooks = emptyList<Book>()
     private val _bookListState = MutableStateFlow(
         BookListState()
     )
     private var searchJob: Job? = null
+    private var favoriteBooksJob: Job? = null
     val bookListState: StateFlow<BookListState> = _bookListState.onStart {
+
         if (cachedBooks.isEmpty()) {
             observeSearchQuery()
         }
+        observeFavoriteBooks()
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000L),
@@ -79,6 +80,15 @@ class BookListViewModel(
                 }
             }.launchIn(viewModelScope)
 
+    }
+
+    private fun observeFavoriteBooks() {
+        favoriteBooksJob?.cancel()
+        favoriteBooksJob = repo.getAllFavoriteBook().onEach { books ->
+            _bookListState.update { currentState ->
+                currentState.copy(favoriteBooks = books)
+            }
+        }.launchIn(viewModelScope)
     }
 
     private fun searchBooks(query: String) = viewModelScope.launch {

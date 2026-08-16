@@ -10,6 +10,8 @@ import com.plcoding.bookpedia.core.domain.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -24,6 +26,7 @@ class BookDetailViewModel(
     private val _bookDetailViewModelState = MutableStateFlow(BookDetailState())
     val bookDetailViewModelState = _bookDetailViewModelState.asStateFlow().onStart {
         getBookDesc()
+        bookfavoriteObserver()
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000L),
@@ -34,7 +37,18 @@ class BookDetailViewModel(
 
         when (action) {
 //            BookDetailAction.OnBackClick -> TODO()
-//            BookDetailAction.OnFavClick -> TODO()
+            is BookDetailAction.OnFavClick -> {
+                _bookDetailViewModelState.value.book?.let { book ->
+                    viewModelScope.launch {
+                        if (_bookDetailViewModelState.value.isFavorite) {
+                            bookRepo.deleteFromFavorites(bookId)
+                        } else {
+                            bookRepo.markBookAsFavorite(book)
+                        }
+                    }
+                }
+            }
+
             is BookDetailAction.OnSelectedBookChange -> {
                 _bookDetailViewModelState.update { currentState ->
                     currentState.copy(book = action.book)
@@ -44,6 +58,14 @@ class BookDetailViewModel(
             else -> Unit
         }
 
+    }
+
+    private fun bookfavoriteObserver() {
+        bookRepo.isBookFavorite(bookId).onEach { isFavorite ->
+            _bookDetailViewModelState.update { currentState ->
+                currentState.copy(isFavorite = isFavorite)
+            }
+        }.launchIn(viewModelScope)
     }
 
     private fun getBookDesc() {

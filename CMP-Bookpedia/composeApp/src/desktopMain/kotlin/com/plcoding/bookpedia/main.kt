@@ -14,9 +14,10 @@ fun main() {
             onCloseRequest = ::exitApplication,
             title = "CMP-Bookpedia",
         ) {
-            App(
-                engine = remember { OkHttp.create() }
-            )
+            App()
+//            App(
+//                engine = remember { OkHttp.create() }
+//            )
         }
     }
 }
