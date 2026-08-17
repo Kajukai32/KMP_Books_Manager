@@ -127,6 +127,8 @@ class BookListViewModelTest {
             vm.bookListState.collect {}
         }
 
+
+
         fakeRepo.markBookAsFavorite(book)
         testScheduler.advanceUntilIdle()
 
