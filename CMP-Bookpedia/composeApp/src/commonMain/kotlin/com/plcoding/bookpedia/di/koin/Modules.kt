@@ -11,8 +11,10 @@ import com.plcoding.bookpedia.book.presentation.booklist.BookListViewModel
 import com.plcoding.bookpedia.book.presentation.booklist.SelectedBookViewModel
 import com.plcoding.bookpedia.core.data.HttpClientFactory
 import com.plcoding.bookpedia.core.domain.BookRepository
+import kotlinx.coroutines.NonCancellable.get
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -37,7 +39,12 @@ val sharedModule = module {
 
     viewModelOf(constructor = ::BookListViewModel)
     viewModelOf(constructor = ::SelectedBookViewModel)
-    viewModelOf(constructor = ::BookDetailViewModel)
+    viewModel { params ->
+        BookDetailViewModel(
+            bookRepo = get(),
+            bookId = params.get()
+        )
+    }
 
 
 }

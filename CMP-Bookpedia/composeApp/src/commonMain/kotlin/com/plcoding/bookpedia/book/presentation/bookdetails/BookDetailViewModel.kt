@@ -1,11 +1,9 @@
 package com.plcoding.bookpedia.book.presentation.bookdetails
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
-import com.plcoding.bookpedia.app.Route
 import com.plcoding.bookpedia.core.domain.BookRepository
+import com.plcoding.bookpedia.core.domain.onError
 import com.plcoding.bookpedia.core.domain.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,9 +17,8 @@ import kotlinx.coroutines.launch
 
 class BookDetailViewModel(
     private val bookRepo: BookRepository,
-    private val savedSateHandle: SavedStateHandle
+    private val bookId: String
 ) : ViewModel() {
-    private val bookId = savedSateHandle.toRoute<Route.BookDetailsScreen>().id
 
     private val _bookDetailViewModelState = MutableStateFlow(BookDetailState())
     val bookDetailViewModelState = _bookDetailViewModelState.asStateFlow().onStart {
@@ -71,15 +68,20 @@ class BookDetailViewModel(
     private fun getBookDesc() {
 
         viewModelScope.launch {
-            bookRepo.getBookDescription(bookId).onSuccess { fetchedDesc ->
-
-                _bookDetailViewModelState.update { currentState ->
-                    currentState.copy(
-                        book = currentState.book?.copy(description = fetchedDesc),
-                        isLoading = false
-                    )
+            bookRepo.getBookDescription(bookId)
+                .onSuccess { fetchedDesc ->
+                    _bookDetailViewModelState.update { currentState ->
+                        currentState.copy(
+                            book = currentState.book?.copy(description = fetchedDesc),
+                            isLoading = false
+                        )
+                    }
                 }
-            }
+                .onError {
+                    _bookDetailViewModelState.update { currentState ->
+                        currentState.copy(isLoading = false)
+                    }
+                }
         }
     }
 }

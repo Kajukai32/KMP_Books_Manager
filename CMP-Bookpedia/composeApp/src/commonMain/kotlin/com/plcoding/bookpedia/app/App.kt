@@ -15,6 +15,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.plcoding.bookpedia.book.presentation.bookdetails.BookDetailAction
 import com.plcoding.bookpedia.book.presentation.bookdetails.BookDetailScreenRoot
 import com.plcoding.bookpedia.book.presentation.bookdetails.BookDetailViewModel
@@ -22,6 +23,7 @@ import com.plcoding.bookpedia.book.presentation.booklist.BookListScreenRoot
 import com.plcoding.bookpedia.book.presentation.booklist.BookListViewModel
 import com.plcoding.bookpedia.book.presentation.booklist.SelectedBookViewModel
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 
 @Composable
@@ -79,7 +81,8 @@ fun App() {
 //                    sizeTransform = TODO()
                 ) {
                     val sharedVM = it.sharedKoinViewModel<SelectedBookViewModel>(navController)
-                    val viewModel = koinViewModel<BookDetailViewModel>()
+                    val bookId = it.toRoute<Route.BookDetailsScreen>().id
+                    val viewModel = koinViewModel<BookDetailViewModel> { parametersOf(bookId) }
                     val selectedBook by sharedVM.selectedBook.collectAsStateWithLifecycle()
 
                     LaunchedEffect(selectedBook) {
