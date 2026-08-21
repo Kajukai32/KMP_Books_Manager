@@ -1,6 +1,5 @@
 package com.plcoding.bookpedia.di.koin
 
-import androidx.room.Database
 import com.plcoding.bookpedia.book.data.database.DataBaseFactory
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp

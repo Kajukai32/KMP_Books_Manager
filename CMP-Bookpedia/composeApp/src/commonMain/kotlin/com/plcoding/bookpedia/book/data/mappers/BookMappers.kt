@@ -19,7 +19,7 @@ fun SearchedBookDto.toDomain(): Book {
             ""
         },
         languages = languages ?: listOf(),
-        firstPublishYear = firstPublishYear.toString(),
+        firstPublishYear = firstPublishYear?.toString(),
         averageRating = averageRating,
         ratingCount = ratingCount,
         numberOfPages = numberPagesMedian,
