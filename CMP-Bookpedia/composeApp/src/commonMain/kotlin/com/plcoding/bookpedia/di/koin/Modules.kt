@@ -11,7 +11,6 @@ import com.plcoding.bookpedia.book.presentation.booklist.BookListViewModel
 import com.plcoding.bookpedia.book.presentation.booklist.SelectedBookViewModel
 import com.plcoding.bookpedia.core.data.HttpClientFactory
 import com.plcoding.bookpedia.core.domain.BookRepository
-import kotlinx.coroutines.NonCancellable.get
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
